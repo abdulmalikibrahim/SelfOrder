@@ -9,12 +9,14 @@ import android.location.Address;
 import android.location.Geocoder;
 import android.location.Location;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 
 import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationRequest;
 import com.google.android.gms.location.LocationServices;
 
 import java.io.IOException;
@@ -46,19 +48,29 @@ public class MainActivity extends AppCompatActivity {
 			return;
 		}
 
-		fusedLocationClient.getLastLocation()
-			.addOnSuccessListener(this, location -> {
-				if (location != null) {
-					showLocation(location);
-				} else {
-					textView.setText("Lokasi tidak ditemukan 😅");
-				}
-			});
+		if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+			!= PackageManager.PERMISSION_GRANTED) {
+			ActivityCompat.requestPermissions(this,
+				new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, 100);
+			return;
+		}
+
+		fusedLocationClient.getCurrentLocation(
+			LocationRequest.PRIORITY_HIGH_ACCURACY,
+			null
+		).addOnSuccessListener(location -> {
+			if (location != null) {
+				showLocation(location);
+			} else {
+				textView.setText("Lokasi tidak ditemukan 😅");
+			}
+		});
 	}
 
 	private void showLocation(Location location) {
 		double lat = location.getLatitude();
 		double lon = location.getLongitude();
+		Log.d("TestGPS", "Latitude: "+lat+" Longitude: "+lon);
 
 		Geocoder geocoder = new Geocoder(this, Locale.getDefault());
 		try {
@@ -66,14 +78,14 @@ public class MainActivity extends AppCompatActivity {
 			if (!addresses.isEmpty()) {
 				String city = addresses.get(0).getLocality();
 				String subAdmin = addresses.get(0).getSubAdminArea();
-				String text = "Hello World — " + subAdmin + ", " + city;
+				String text = "Hello World\n" + subAdmin + ", " + city;
 				textView.setText(text);
 			} else {
 				textView.setText("Hello World — Lokasi tidak ditemukan");
 			}
 		} catch (IOException e) {
 			e.printStackTrace();
-			textView.setText("Error ambil lokasi 😅");
+			textView.setText("Hello World\nLatitude : "+lat+"\nLongitude : "+lon+"\n\nAlamat : Maaf tidak bisa temukan alamat.");
 		}
 	}
 
